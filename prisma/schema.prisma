@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model HeroBanner {
+  id               String   @id @default(cuid())
+  title            String
+  subtitle         String?
+  ctaText          String?
+  ctaLink          String?
+  ctaSecondaryText String?
+  ctaSecondaryLink String?
+  imageUrl         String
+  imageUrlMobile   String?
+  videoUrl         String?
+  theme            String   @default("dark")
+  sortOrder        Int      @default(0)
+  status           String   @default("draft")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model PromoCard {
+  id        String   @id @default(cuid())
+  title     String
+  subtitle  String?
+  imageUrl  String
+  link      String?
+  theme     String   @default("dark")
+  size      String   @default("small")
+  sortOrder Int      @default(0)
+  status    String   @default("draft")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id          String         @id @default(cuid())
+  name        String
+  slug        String         @unique
+  tagline     String?
+  description String
+  category    String
+  price       Float?
+  currency    String         @default("USD")
+  status      String         @default("draft")
+  featured    Boolean        @default(false)
+  sortOrder   Int            @default(0)
+  specs       String?
+  seoTitle    String?
+  seoDesc     String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  images      ProductImage[]
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+  type      String  @default("gallery")
+
+  @@index([productId])
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  filename  String
+  url       String
+  mimeType  String
+  size      Int
+  alt       String?
+  createdAt DateTime @default(now())
+}
+
+model SiteSettings {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Navigation {
+  id          String       @id @default(cuid())
+  label       String
+  href        String
+  sortOrder   Int          @default(0)
+  isVisible   Boolean      @default(true)
+  hasDropdown Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  sections    NavSection[]
+}
+
+model NavSection {
+  id           String     @id @default(cuid())
+  navigationId String
+  navigation   Navigation @relation(fields: [navigationId], references: [id], onDelete: Cascade)
+  title        String
+  sortOrder    Int        @default(0)
+  links        NavLink[]
+
+  @@index([navigationId])
+}
+
+model NavLink {
+  id        String     @id @default(cuid())
+  sectionId String
+  section   NavSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  label     String
+  href      String
+  tagline   String?
+  sortOrder Int        @default(0)
+
+  @@index([sectionId])
+}
